@@ -1,0 +1,19 @@
+# Node
+node_modules/
+backend/node_modules/
+backend/package-lock.json
+npm-debug.log*
+
+# Env
+.env
+backend/.env
+
+# Uploads and runtime files
+backend/src/uploads/*
+!backend/src/uploads/.gitkeep
+
+# Flutter/Dart
+.flutter-plugins
+.flutter-plugins-dependencies
+.dart_tool/
+build/

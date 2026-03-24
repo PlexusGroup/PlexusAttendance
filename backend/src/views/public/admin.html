@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZamID Admin Dashboard</title>
+    <link rel="stylesheet" href="/public/css/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>ZamID Admin Dashboard</h1>
+      <p>Protected by basic authentication.</p>
+      <button id="refreshBtn">Refresh</button>
+
+      <section class="card" id="stats"></section>
+      <section class="card">
+        <h2>Registered Citizens</h2>
+        <ul id="usersList"></ul>
+      </section>
+      <section class="card">
+        <h2>Duplicate NRC Attempts</h2>
+        <ul id="duplicatesList"></ul>
+      </section>
+    </main>
+
+    <script>
+      async function loadDashboard() {
+        const statsEl = document.getElementById('stats');
+        const usersList = document.getElementById('usersList');
+        const duplicatesList = document.getElementById('duplicatesList');
+
+        statsEl.innerHTML = '<p>Loading...</p>';
+        usersList.innerHTML = '';
+        duplicatesList.innerHTML = '';
+
+        const res = await fetch('/api/admin/summary');
+        const data = await res.json();
+
+        statsEl.innerHTML = `
+          <h2>Registration Statistics</h2>
+          <p>Total registered: ${data.stats.totalRegistered}</p>
+          <p>Recent registrations (7 days): ${data.stats.recentRegistrations}</p>
+          <p>Duplicate attempts: ${data.stats.duplicateAttemptCount}</p>
+        `;
+
+        data.users.forEach((user) => {
+          const li = document.createElement('li');
+          li.textContent = `${user.name} - ${user.nrc}`;
+          usersList.appendChild(li);
+        });
+
+        data.duplicateAttempts.forEach((entry) => {
+          const li = document.createElement('li');
+          li.textContent = `${entry.nrc} (${entry.attemptedName || 'Unknown'}) on ${new Date(entry.createdAt).toLocaleString()}`;
+          duplicatesList.appendChild(li);
+        });
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+      loadDashboard();
+    </script>
+  </body>
+</html>

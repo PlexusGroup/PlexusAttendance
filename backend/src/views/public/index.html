@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZamID Institution Verification Portal</title>
+    <link rel="stylesheet" href="/public/css/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>ZamID Institution Verification Portal</h1>
+      <p>Enter the citizen NRC number to verify digital identity.</p>
+
+      <form id="verifyForm">
+        <input id="nrc" type="text" placeholder="Enter NRC number" required />
+        <button type="submit">Verify</button>
+      </form>
+
+      <section id="result" class="card hidden"></section>
+    </main>
+
+    <script>
+      const form = document.getElementById('verifyForm');
+      const result = document.getElementById('result');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const nrc = document.getElementById('nrc').value.trim();
+        result.classList.remove('hidden');
+        result.innerHTML = '<p>Checking...</p>';
+
+        try {
+          const res = await fetch(`/api/citizens/verify/${encodeURIComponent(nrc)}`);
+          const data = await res.json();
+
+          if (!res.ok) {
+            result.innerHTML = `<h2>Status: ${data.verificationStatus || 'ERROR'}</h2><p>No citizen record found.</p>`;
+            return;
+          }
+
+          result.innerHTML = `
+            <h2>Status: ${data.verificationStatus}</h2>
+            <p><strong>Name:</strong> ${data.identity.name}</p>
+            <p><strong>NRC:</strong> ${data.identity.nrc}</p>
+            <img src="${data.identity.portrait}" alt="Portrait" class="portrait" />
+          `;
+        } catch (error) {
+          result.innerHTML = `<h2>Status: ERROR</h2><p>${error.message}</p>`;
+        }
+      });
+    </script>
+  </body>
+</html>

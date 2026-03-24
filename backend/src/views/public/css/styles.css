@@ -1,0 +1,9 @@
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f5f7fa; margin: 0; padding: 2rem; }
+.container { max-width: 900px; margin: 0 auto; }
+.card { background: white; padding: 1rem; border-radius: 8px; margin-top: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.hidden { display: none; }
+input, button { padding: 0.6rem; font-size: 1rem; }
+button { background: #0066cc; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+.portrait { width: 130px; border-radius: 6px; display: block; margin-top: 1rem; }
+ul { padding-left: 1rem; }
